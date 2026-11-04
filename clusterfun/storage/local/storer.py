@@ -4,7 +4,6 @@ import dataclasses
 from typing import Any, Dict, List, Optional
 
 import duckdb
-import orjson
 import pandas as pd
 import pyarrow as pa
 

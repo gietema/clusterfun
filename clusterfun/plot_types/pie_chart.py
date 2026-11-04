@@ -169,10 +169,7 @@ def pie_chart(  # pylint: disable=too-many-arguments,missing-function-docstring
     return Plot.save(df, cfg).show(show)
 
 
-pie_chart.__doc__ = (
-    """
+pie_chart.__doc__ = """
     :param df: pd.DataFrame
         The dataframe with the data to plot
-    """
-    + DOCSTRING_STANDARD
-)
+    """ + DOCSTRING_STANDARD

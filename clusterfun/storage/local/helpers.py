@@ -43,9 +43,7 @@ def get_columns_for_db(
     return columns
 
 
-def get_filter_query(
-    con: Any, config: Config, filters: List[Filter]
-) -> Tuple[str, List]:
+def get_filter_query(con: Any, config: Config, filters: List[Filter]) -> Tuple[str, List]:
     """Get the query to apply the filters.
 
     Returns

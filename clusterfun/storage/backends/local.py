@@ -15,9 +15,7 @@ class LocalBackend(StorageBackend):
 
     def __init__(self, cache_dir: Optional[Path] = None):
         if cache_dir is None:
-            cache_dir = Path(
-                os.environ.get("CLUSTERFUN_CACHE_DIR", os.path.expanduser("~/.cache/clusterfun"))
-            )
+            cache_dir = Path(os.environ.get("CLUSTERFUN_CACHE_DIR", os.path.expanduser("~/.cache/clusterfun")))
         self.cache_dir = cache_dir
 
     def get_parquet_uri(self, uuid: str) -> str:

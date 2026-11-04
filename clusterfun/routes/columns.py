@@ -92,15 +92,14 @@ def column_stats(view_uuid: str, req: ColumnStatsRequest) -> Dict[str, Any]:
     else:
         # Compute histogram bins server-side
         stats_query = (
-            f"SELECT MIN({col}), MAX({col}), COUNT({col}) "
-            f"FROM database WHERE {base_where} AND {col} IS NOT NULL"
+            f"SELECT MIN({col}), MAX({col}), COUNT({col}) " f"FROM database WHERE {base_where} AND {col} IS NOT NULL"
         )
         stats_row = con.execute(stats_query, params).fetchone()
         min_val, max_val, total = stats_row[0], stats_row[1], stats_row[2]
         if total == 0 or min_val is None:
             return {"type": "numeric", "bins": [], "counts": [], "min": 0, "max": 0}
 
-        num_bins = min(50, max(10, int(total ** 0.5)))
+        num_bins = min(50, max(10, int(total**0.5)))
         bin_width = (max_val - min_val) / num_bins if max_val != min_val else 1
         if max_val == min_val:
             return {

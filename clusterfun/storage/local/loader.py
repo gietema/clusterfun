@@ -130,9 +130,7 @@ class LocalLoader(Loader):
         labels = self.label_manager.read_labels()
         # Media URLs in the DB are already servable (local /media/... paths or http URLs).
         # Skip per-item load_media() which just returns the URL unchanged for non-base64 requests.
-        needs_url_transform = any(
-            str(item[1]).startswith("s3://") for item in result[:1]
-        )
+        needs_url_transform = any(str(item[1]).startswith("s3://") for item in result[:1])
         items = []
         for item in result:
             if needs_url_transform:
@@ -142,8 +140,12 @@ class LocalLoader(Loader):
             labels_item = labels.get(str(item[0]))
             items.append(
                 MediaItem(
-                    index=item[0], src=src, height=None, width=None,
-                    information=self._build_info_dict(item), labels=labels_item,
+                    index=item[0],
+                    src=src,
+                    height=None,
+                    width=None,
+                    information=self._build_info_dict(item),
+                    labels=labels_item,
                 )
             )
         return items

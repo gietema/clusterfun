@@ -4,7 +4,7 @@ from fastapi import Request
 from fastapi.responses import HTMLResponse
 
 from clusterfun.app import APP, FRONTEND_DIR
-from clusterfun.routes import views, media, labels, columns
+from clusterfun.routes import columns, labels, media, views
 
 APP.include_router(views.router)
 APP.include_router(media.router)
