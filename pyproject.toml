@@ -1,6 +1,6 @@
 [project]
 name = "clusterfun"
-version = "0.6.1"
+version = "0.7.0"
 description = "Clusterfun - a plotting library to inspect data"
 authors = [{ name = "Jochem Gietema", email = "jochem@giete.ma" }]
 readme = "README.md"
