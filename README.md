@@ -24,7 +24,7 @@ Clusterfun can be installed with pip:
 
 `pip install clusterfun`
 
-Clusterfun requires Python 3.8 or higher.
+Clusterfun requires Python 3.11 or higher.
 
 Plots accept data in the form of a pandas DataFrame, which will be installed automatically if not already present.
 No account, payment, or internet connection is required to use clusterfun. Clusterfun is open source and free to use.
