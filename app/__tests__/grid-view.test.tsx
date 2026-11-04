@@ -20,7 +20,7 @@ vi.mock("@/app/lib/api", () => ({
   fetchColumns: vi.fn().mockResolvedValue([]),
   fetchColumnValues: vi.fn().mockResolvedValue([]),
   fetchFilteredPlotData: vi.fn().mockResolvedValue([]),
-  fetchLabelCounts: vi.fn().mockResolvedValue({}),
+  fetchLabelCounts: vi.fn().mockResolvedValue([]),
   fetchMedia: vi.fn().mockResolvedValue({
     index: 0,
     src: "/media/img_0.jpg",

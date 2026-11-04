@@ -1,5 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
+import { createElement } from "react";
 import { afterEach, vi } from "vitest";
 
 afterEach(() => {
@@ -15,7 +16,7 @@ vi.mock("next/dynamic", () => ({
     });
     return function DynamicComponent(props: any) {
       if (!Component) return null;
-      return Component(props);
+      return createElement(Component, props);
     };
   },
 }));
