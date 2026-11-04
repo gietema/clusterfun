@@ -2,6 +2,7 @@
 
 import os
 from typing import Any, List, Optional
+from urllib.parse import quote, urlparse
 
 import orjson
 import pyarrow as pa
@@ -43,22 +44,38 @@ class GCSBackend(StorageBackend):
         return f"{uuid}/{filename}"
 
     def get_parquet_uri(self, uuid: str) -> str:
-        return f"gs://{self.bucket_name}/{self._key(uuid, 'data.parquet')}"
+        key = self._key(uuid, "data.parquet")
+        if self.endpoint_url:
+            # Emulators (fake-gcs-server) don't speak the S3-compatible API DuckDB uses
+            # for gs:// URLs, so read the object through the JSON API media endpoint.
+            base = self.endpoint_url.rstrip("/")
+            return f"{base}/storage/v1/b/{quote(self.bucket_name, safe='')}/o/{quote(key, safe='')}?alt=media"
+        return f"gs://{self.bucket_name}/{key}"
 
     def configure_duckdb(self, con: Any) -> None:
         con.execute("INSTALL httpfs; LOAD httpfs;")
-        con.execute("CREATE SECRET IF NOT EXISTS (TYPE gcs, PROVIDER credential_chain)")
+        if not self.endpoint_url:
+            con.execute("CREATE SECRET IF NOT EXISTS (TYPE gcs, PROVIDER credential_chain)")
+
+    def _arrow_filesystem(self) -> Any:
+        if self.endpoint_url:
+            parsed = urlparse(self.endpoint_url)
+            return pa.fs.GcsFileSystem(
+                anonymous=True,
+                scheme=parsed.scheme or "http",
+                endpoint_override=f"{parsed.hostname}:{parsed.port}" if parsed.port else parsed.hostname,
+                project_id="test-project",
+            )
+        return pa.fs.GcsFileSystem()
 
     def save_parquet(self, uuid: str, table: Any) -> None:
-        gcsfs = pa.fs.GcsFileSystem()
+        gcsfs = self._arrow_filesystem()
         path = f"{self.bucket_name}/{self._key(uuid, 'data.parquet')}"
         pq.write_table(table, path, filesystem=gcsfs, row_group_size=10_000, compression="snappy")
 
     def save_json(self, uuid: str, filename: str, data: Any) -> None:
         blob = self.bucket_obj.blob(self._key(uuid, filename))
-        blob.upload_from_string(
-            orjson.dumps(data, option=orjson.OPT_NAIVE_UTC | orjson.OPT_SERIALIZE_NUMPY)
-        )
+        blob.upload_from_string(orjson.dumps(data, option=orjson.OPT_NAIVE_UTC | orjson.OPT_SERIALIZE_NUMPY))
 
     def load_json(self, uuid: str, filename: str) -> Any:
         blob = self.bucket_obj.blob(self._key(uuid, filename))
